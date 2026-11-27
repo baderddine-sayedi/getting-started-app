@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -38,6 +39,61 @@ pipeline {
                 dir('deploy/recette') {
                     sh 'docker-compose up -d'
                 }
+            }
+        }
+
+        stage('Tests') {
+            steps {
+                sh '''
+                    READY=0
+
+                    for i in 1 2 3 4 5
+                    do
+                        echo "Tentative $i sur 5"
+
+                        if curl -fsS --max-time 5 http://localhost:3001/items
+                        then
+                            READY=1
+                            break
+                        fi
+
+                        if [ "$i" -lt 5 ]; then
+                            sleep 10
+                        fi
+                    done
+
+                    if [ "$READY" -ne 1 ]; then
+                        echo "Application indisponible"
+                        exit 1
+                    fi
+
+                    TACHE="recette-$BUILD_NUMBER"
+
+                    curl -fsS -X POST http://localhost:3001/items \
+                        -H "Content-Type: application/json" \
+                        -d "{\\"name\\":\\"$TACHE\\"}"
+
+                    RESULTAT=$(curl -fsS http://localhost:3001/items)
+
+                    echo "$RESULTAT"
+
+                    if echo "$RESULTAT" | grep -Fq "\\"name\\":\\"$TACHE\\""
+                    then
+                        echo "TEST REUSSI : $TACHE"
+                    else
+                        echo "TEST ECHOUE"
+                        exit 1
+                    fi
+                '''
+            }
+        }
+
+        stage('Validation') {
+            steps {
+                sh '''
+                    docker tag $IMAGE:$BUILD_NUMBER $IMAGE:valide
+                    docker push $IMAGE:valide
+                '''
             }
         }
     }
