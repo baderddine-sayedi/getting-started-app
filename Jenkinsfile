@@ -32,6 +32,14 @@ pipeline {
                 }
             }
         }
+
+        stage('Recette') {
+            steps {
+                dir('deploy/recette') {
+                    sh 'docker-compose up -d'
+                }
+            }
+        }
     }
 
     post {
