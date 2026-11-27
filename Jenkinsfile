@@ -2,12 +2,17 @@
 pipeline {
     agent any
 
+    options {
+        disableConcurrentBuilds()
+    }
+
     environment {
         IMAGE = 'baderddinesayedi/taches'
         DOCKER_USER = 'baderddinesayedi'
     }
 
     stages {
+
         stage('Image') {
             steps {
                 sh '''
@@ -37,7 +42,7 @@ pipeline {
         stage('Recette') {
             steps {
                 dir('deploy/recette') {
-                    sh 'docker-compose up -d'
+                    sh 'docker compose up -d'
                 }
             }
         }
@@ -69,11 +74,11 @@ pipeline {
 
                     TACHE="recette-$BUILD_NUMBER"
 
-                    curl -fsS -X POST http://localhost:3001/items \
+                    curl -fsS --max-time 10 -X POST http://localhost:3001/items \
                         -H "Content-Type: application/json" \
                         -d "{\\"name\\":\\"$TACHE\\"}"
 
-                    RESULTAT=$(curl -fsS http://localhost:3001/items)
+                    RESULTAT=$(curl -fsS --max-time 10 http://localhost:3001/items)
 
                     echo "$RESULTAT"
 
