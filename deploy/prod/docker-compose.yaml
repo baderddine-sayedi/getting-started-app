@@ -1,0 +1,24 @@
+services:
+  app:
+    image: baderddinesayedi/taches:valide
+    ports:
+      - "3000:3000"
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_USER: root
+      MYSQL_PASSWORD: secret
+      MYSQL_DB: todos
+    depends_on:
+      - mysql
+    restart: always
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_DATABASE: todos
+    volumes:
+      - donnees:/var/lib/mysql
+
+volumes:
+  donnees:
