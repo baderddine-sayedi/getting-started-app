@@ -1,0 +1,24 @@
+
+pipeline {
+    agent any
+
+    options {
+        disableConcurrentBuilds()
+    }
+
+    environment {
+        IMAGE = 'baderddinesayedi/taches'
+    }
+
+    stages {
+        stage('Production') {
+            steps {
+                sh 'docker pull $IMAGE:valide'
+
+                dir('deploy/prod') {
+                    sh 'docker compose up -d'
+                }
+            }
+        }
+    }
+}
